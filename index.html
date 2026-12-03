@@ -93,17 +93,6 @@ h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; margin: 0; }
 .sheet h3 { margin: 0 0 6px; font-size: 18px; }
 .sheet p { margin: 0 0 18px; color: var(--sub); font-size: 14px; }
 .sheet .btn { width: 100%; margin-bottom: 10px; }
-.cleanbar { display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin: 0 0 14px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; }
-.cleanbar span { flex: 1; }
-.cleanbar button { font-weight: 650; color: var(--on-accent); background: var(--accent); border-radius: 8px; padding: 8px 12px; font-size: 14px; white-space: nowrap; }
-.cleanbar .later { background: none; color: var(--sub); padding: 8px 2px; font-weight: 500; }
-details.guide { padding: 4px 2px 12px; border-bottom: 1px solid var(--line); font-size: 14px; }
-details.guide summary { cursor: pointer; padding: 10px 0; color: var(--accent); font-weight: 600; list-style: none; }
-details.guide summary::-webkit-details-marker { display: none; }
-details.guide ol { margin: 4px 0 0; padding-left: 20px; }
-details.guide li { margin: 0 0 10px; }
-details.guide b { font-weight: 650; }
-details.guide .sub { color: var(--sub); font-size: 13px; }
 .toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 9px 16px; border-radius: 8px; font-size: 14px; z-index: 20; }
 </style>
 </head>
@@ -113,12 +102,6 @@ details.guide .sub { color: var(--sub); font-size: 13px; }
     <h1>사진 가림</h1>
     <button class="addmore hidden" id="addMore">사진 추가</button>
   </header>
-
-  <div class="cleanbar hidden" id="cleanBar">
-    <span id="cleanText"></span>
-    <button class="later" id="cleanLater">나중에</button>
-    <button id="cleanGo">지우기</button>
-  </div>
 
   <section class="empty" id="empty">
     <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -177,26 +160,6 @@ details.guide .sub { color: var(--sub); font-size: 13px; }
         </div></div>
       </div>
     </div>
-    <div class="group">
-      <h2>블로그에 올린 뒤 정리</h2>
-      <div class="rows">
-        <div class="row"><span>자동 정리</span><div class="seg" data-key="clean.on">
-          <button data-v="false">안 씀</button><button data-v="true">단축어로 정리</button>
-        </div></div>
-        <details class="guide">
-          <summary>처음 한 번 준비하기 (단축어 2개)</summary>
-          <ol>
-            <li><b>사진 앱</b>에서 앨범 탭 → <b>+</b> → 새로운 앨범 → 이름 <b>블로그 가림</b></li>
-            <li><b>단축어 앱</b> → <b>+</b> → 이름을 <b>블로그 사진 저장</b>으로
-              <div class="sub">· 아래 ⓘ(설정)에서 <b>공유 시트에서 보기</b> 켜기 (받는 항목: 이미지)<br>· 동작 <b>사진 앨범에 저장</b> 추가 → 앨범을 <b>블로그 가림</b>으로</div></li>
-            <li><b>단축어 앱</b> → <b>+</b> → 이름을 <b>블로그 사진 지우기</b>로
-              <div class="sub">· 동작 <b>사진 찾기</b> 추가 → 필터 추가 → <b>앨범</b>이 <b>블로그 가림</b><br>· 동작 <b>사진 삭제</b> 추가 (사진 찾기 결과를 지우도록)</div></li>
-            <li>위에서 <b>단축어로 정리</b>를 켜요.</li>
-          </ol>
-          <p class="sub">쓰는 법: 저장할 때 공유 창에서 <b>블로그 사진 저장</b>을 누르면 사진이 ‘블로그 가림’ 앨범에 모여서 블로그 글쓰기에서 고르기도 쉬워요. 다 올린 뒤 이 앱의 <b>지우기</b>를 누르면 그 앨범의 사진만 지워요. 아이폰이 “삭제할까요?”를 한 번 물어보고, 지운 사진은 ‘최근 삭제된 항목’에 30일 동안 남아요. 원본 사진은 건드리지 않아요.</p>
-        </details>
-      </div>
-    </div>
     <p class="foot">자동으로 못 찾은 얼굴은 ‘직접 가리기’를 누르고 사진 위를 손가락으로 끌어서 가려 주세요. 가린 곳을 누르면 해제돼요.</p>
   </section>
 </div>
@@ -214,9 +177,9 @@ const LEVELS = [1, 2, 3, 4, 6, 8, 11];  // 짧은 변을 n등분한 조각 크�
 const $ = id => document.getElementById(id);
 
 // ---------- 설정 ----------
-const DEF = { wm: { style: 'sign', pos: 'br', size: 32, op: 0.85, color: 'white' }, blur: { mode: 'blur', level: '2' }, clean: { on: false, pending: 0 } };
+const DEF = { wm: { style: 'sign', pos: 'br', size: 32, op: 0.85, color: 'white' }, blur: { mode: 'blur', level: '2' } };
 let S;
-try { const s = JSON.parse(localStorage.getItem(KEY)); S = { wm: { ...DEF.wm, ...s?.wm }, blur: { ...DEF.blur, ...s?.blur }, clean: { ...DEF.clean, ...s?.clean } }; } catch { S = structuredClone(DEF); }
+try { const s = JSON.parse(localStorage.getItem(KEY)); S = { wm: { ...DEF.wm, ...s?.wm }, blur: { ...DEF.blur, ...s?.blur } }; } catch { S = structuredClone(DEF); }
 if (!['white', 'black'].includes(S.wm.color) || !(S.wm.size >= 12)) S.wm = { ...DEF.wm, pos: S.wm.pos };  // 예전 글자 워터마크 설정 정리
 const saveS = () => localStorage.setItem(KEY, JSON.stringify(S));
 
@@ -609,7 +572,7 @@ $('toggleAll').onclick = () => {
 // ---------- 설정 UI ----------
 function bindSettings() {
   const get = k => k.split('.').reduce((o, x) => o[x], S);
-  const set = (k, v) => { const [a, b] = k.split('.'); S[a][b] = v === 'true' ? true : v === 'false' ? false : v; saveS(); drawClean(); if (photos.length) drawView(); };
+  const set = (k, v) => { const [a, b] = k.split('.'); S[a][b] = v === 'true' ? true : v === 'false' ? false : v; saveS(); if (photos.length) drawView(); };
   document.querySelectorAll('.seg').forEach(seg => {
     const k = seg.dataset.key;
     const mark = () => seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === String(get(k))));
@@ -656,7 +619,7 @@ $('save').onclick = async () => {
   const sc = document.createElement('div');
   sc.className = 'scrim';
   sc.innerHTML = `<div class="sheet"><h3>${files.length}장 준비됐어요</h3>
-    <p>${!canShare ? '파일로 내려받아요.' : S.clean.on ? `공유 창에서 <b>${SC_SAVE}</b>을 누르세요. ‘${ALBUM}’ 앨범에 모여요.` : '‘이미지 저장’을 고르면 사진 앱에 저장돼요. 카톡으로 바로 보낼 수도 있어요.'}</p>
+    <p>${canShare ? '‘이미지 저장’을 고르면 사진 앱에 저장돼요. 카톡으로 바로 보낼 수도 있어요.' : '파일로 내려받아요.'}</p>
     <button class="btn" id="go">${canShare ? '사진에 저장 · 보내기' : '내려받기'}</button>
     <button class="btn ghost" id="cancel">닫기</button></div>`;
   document.body.append(sc);
@@ -668,7 +631,6 @@ $('save').onclick = async () => {
       try {
         await navigator.share({ files });
         close(); toast('완료했어요');
-        if (S.clean.on) { S.clean.pending += files.length; saveS(); drawClean(); }
       }
       catch (e) { if (e.name !== 'AbortError') toast('공유하지 못했어요'); }
     } else {
@@ -682,20 +644,6 @@ $('save').onclick = async () => {
     }
   };
 };
-
-// ---------- 블로그 올린 뒤 정리 (iPhone 단축어) ----------
-// 웹앱은 사진 앱의 사진을 지울 수 없어서, 사용자가 만든 단축어가 '블로그 가림' 앨범만 지움
-const SC_SAVE = '블로그 사진 저장', SC_DEL = '블로그 사진 지우기', ALBUM = '블로그 가림';
-function drawClean() {
-  const n = S.clean.on ? S.clean.pending : 0;
-  $('cleanBar').classList.toggle('hidden', !n);
-  $('cleanText').textContent = `블로그용으로 저장한 사진 ${n}장, 다 올렸으면 지울까요?`;
-}
-$('cleanGo').onclick = () => {
-  S.clean.pending = 0; saveS(); drawClean();
-  location.href = 'shortcuts://run-shortcut?name=' + encodeURIComponent(SC_DEL);
-};
-$('cleanLater').onclick = () => { $('cleanBar').classList.add('hidden'); };
 
 function toast(t) {
   const el = document.createElement('div');
@@ -711,7 +659,6 @@ file.onchange = () => { addFiles([...file.files]); file.value = ''; };
 addEventListener('resize', () => photos.length && drawView());
 bindSettings();
 draw();
-drawClean();
 wmReady.then(() => photos.length && drawView());
 detector().catch(() => {});  // 미리 받아 두기
 
