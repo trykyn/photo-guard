@@ -1,5 +1,5 @@
 // 오프라인 지원: 앱 파일은 네트워크 우선(cache: 'no-cache', GitHub Pages 10분 캐시 때문), 얼굴 인식 모델·글꼴은 캐시 우선.
-const CACHE = 'photo-guard-v2';
+const CACHE = 'photo-guard-v3';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', ...['sign', 'serif', 'modern'].flatMap(s => ['white', 'black'].map(c => `wm/blog-${s}-${c}.png`))];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => e.waitUntil((async () => {
